@@ -1,0 +1,127 @@
+﻿Introduction:
+The ourose of this project was to create a personal library web service using fastapi, sqlalchemy and sqlite.It has full CRUD (Create, Read, Update, Delete) functionality, input validation using Pydantic, query filtering and pagination, cloud database backups to Google Cloud Storage (GCS), and a command-line interface built with Typer.
+
+
+
+
+CRUD endpoints:
+POST /books/: Creates a new book entry in SQLite.        
+request:{"title": "1984", "author": "George Orwell", "year": 1949}
+response:{"title": "1984", "author": "George Orwell", "year": 1949}
+
+
+GET        /books/: Retrieves a paginated list of books (skip & limit).
+Request: GET /books/?skip=0&limit=10        
+response:[{"id": 1, "title": "1984", "author": "George Orwell", "year": 1949}]
+
+
+GET        /books/{book_id}: Retrieves a single book by its primary key id (returns 404 if missing).
+Request: GET /books/1
+Response: {"id": 1, "title": "1984", "author": "George Orwell", "year": 1949}
+
+
+PUT        /books/{book_id}:        Updates an existing book's title, author, and year.
+Request: PUT /books/1 with {"title": "1985", "author": "George Orwell", "year": 1949}        
+Response: {"title": "1985", "author": "George Orwell", "year": 1949}
+
+
+DELETE        /books/{book_id}        Deletes a book from the database by id.        Request: DELETE /books/1        
+Response: {"message": "Book deleted"}
+
+
+
+
+Postman commands:
+
+
+Post /books/
+
+
+  
+
+
+
+Get /books/
+
+
+  
+
+
+
+Get /books/1
+  
+
+Put /books/1?title=1984&author=George Orwell&year=1950
+
+
+
+
+
+
+
+
+  
+
+
+
+Delete /books/1
+  
+
+
+
+
+
+Typer test:
+python client.py create-book "The Hobbit" "J.R.R. Tolkien" 1937
+python client.py get-books
+python client.py get-book 1
+python client.py update-book 1 "The Hobbit" "J.R.R. Tolkien" 1938
+python client.py delete-book 1
+  
+
+
+
+
+
+
+
+Additional Features:
+'python client.py search-by-author "george"'
+Uses .ilike(f"%{author}%") filter on Book.author to perform case-insensitive partial matching. In client.py, urllib.parse.quote allows spaces in author names.
+  
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+python client.py search-by-year-range 1900 2000
+
+
+Uses Book.year.between(start_year, end_year) to return all books published inclusively between start_year and end_year
+  
+
+  
+
+
+
+Year validation:
+Updated BookModel in main.py using Pydantic's Field(..., ge=1800, le=2025) constraint so any POST or PUT request with a publication year outside 1800–2025 is automatically rejected with an HTTP 422 Unprocessable Entity error
+  
+
+
+
+
+
+Pagination:
+python client.py get-books --skip 0 --limit 2
+Added Query parameters skip: int = Query(0, ge=0) and limit: int = Query(10, ge=1) to get_books and used .offset(skip).limit(limit) on the query.
