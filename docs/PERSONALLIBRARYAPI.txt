@@ -1,5 +1,5 @@
 ﻿Introduction:
-The ourose of this project was to create a personal library web service using fastapi, sqlalchemy and sqlite.It has full CRUD (Create, Read, Update, Delete) functionality, input validation using Pydantic, query filtering and pagination, cloud database backups to Google Cloud Storage (GCS), and a command-line interface built with Typer.
+The purpose of this project was to create a personal library web service using fastapi, sqlalchemy and sqlite.It has full CRUD (Create, Read, Update, Delete) functionality, input validation using Pydantic, query filtering and pagination, cloud database backups to Google Cloud Storage (GCS), and a command-line interface built with Typer.
 
 
 

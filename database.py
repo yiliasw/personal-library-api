@@ -11,7 +11,7 @@ class Book(Base):
     title = Column(String)
     author = Column(String)
     year = Column(Integer)
-
+    
 Base.metadata.create_all(engine)
 
 def get_db():

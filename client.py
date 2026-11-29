@@ -1,6 +1,7 @@
 import typer
 import requests
 import json
+from urllib.parse import quote
 
 app = typer.Typer()
 API_URL = "http://127.0.0.1:8000"
@@ -12,9 +13,22 @@ def create_book(title: str, author: str, year: int):
     typer.echo(json.dumps(response.json(), indent=2))
 
 @app.command()
-def get_books():
-    """Retrieve all books in the library."""
-    response = requests.get(f"{API_URL}/books/")
+def get_books(skip: int = 0, limit: int = 10):
+    """Retrieve a page of books."""
+    response = requests.get(f"{API_URL}/books/", params={"skip": skip, "limit": limit})
+    typer.echo(json.dumps(response.json(), indent=2))
+
+@app.command()
+def search_by_author(author: str):
+    """Find books by author name (case-insensitive)."""
+    encoded_author = quote(author, safe="")
+    response = requests.get(f"{API_URL}/books/author/{encoded_author}")
+    typer.echo(json.dumps(response.json(), indent=2))
+
+@app.command()
+def search_by_year_range(start_year: int, end_year: int):
+    """Find books published between two years, inclusive."""
+    response = requests.get(f"{API_URL}/books/year/{start_year}/{end_year}")
     typer.echo(json.dumps(response.json(), indent=2))
 
 @app.command()

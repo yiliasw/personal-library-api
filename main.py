@@ -1,6 +1,6 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from database import Book, get_db
 
 app = FastAPI(title="Personal Library API", description="API for managing a personal library")
@@ -8,7 +8,7 @@ app = FastAPI(title="Personal Library API", description="API for managing a pers
 class BookModel(BaseModel):
     title: str
     author: str
-    year: int
+    year: int = Field(..., ge=1800, le=2025)
 
 @app.post("/books/", response_model=BookModel)
 def create_book(book: BookModel, db: Session = Depends(get_db)):
@@ -19,8 +19,16 @@ def create_book(book: BookModel, db: Session = Depends(get_db)):
     return db_book
 
 @app.get("/books/")
-def get_books(db: Session = Depends(get_db)):
-    return db.query(Book).all()
+def get_books(skip: int = Query(0, ge=0), limit: int = Query(10, ge=1), db: Session = Depends(get_db)):
+    return db.query(Book).offset(skip).limit(limit).all()
+
+@app.get("/books/author/{author}")
+def get_books_by_author(author: str, db: Session = Depends(get_db)):
+    return db.query(Book).filter(Book.author.ilike(f"%{author}%")).all()
+
+@app.get("/books/year/{start_year}/{end_year}")
+def get_books_by_year_range(start_year: int, end_year: int, db: Session = Depends(get_db)):
+    return db.query(Book).filter(Book.year.between(start_year, end_year)).all()
 
 @app.get("/books/{book_id}")
 def get_book(book_id: int, db: Session = Depends(get_db)):

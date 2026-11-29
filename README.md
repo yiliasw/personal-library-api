@@ -23,3 +23,7 @@ with a Typer client for command-line interaction.
 - `python client.py get-book --book-id 1`
 - `python client.py update-book --book-id 1 --title "New Title" --author "New Author" --year 2021`
 - `python client.py delete-book --book-id 1`
+## Additional Features Commands
+- 'python client.py search-by-author "george"'
+- 'python client.py search-by-year-range 1900 2000'
+- 'python client.py get-books --skip 0 --limit 2'
